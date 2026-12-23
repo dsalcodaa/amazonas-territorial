@@ -41,7 +41,17 @@ const ROTULO_PROP = { eleitores: "Eleitores", secoes: "Seções", bairro_tse: "B
 
 let B, EL, mapa, geo, sedes;
 const S = { cod: AM, eixo: "geral", tema: "pop_estimada", ano: null, d3: false, eleicao: "2026-presidente-1", rua: "c", ligadas: new Set(Object.keys(CAMADAS).filter(k => CAMADAS[k].on)) };
-const pega = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); };
+const pega = async (u, tentativas = 3) => { // conexão lenta costuma cair no meio de arquivo grande
+  for (let n = 1; ; n++) {
+    try { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return await r.json(); }
+    catch (e) { if (n === tentativas) throw e; await new Promise(ok => setTimeout(ok, 800 * n)); }
+  }
+};
+/** refaz o GeoJSON das ruas a partir do formato enxuto de compacta(), em 02_montar.py */
+const abreFaces = d => ({ type: "FeatureCollection", features: d.f.map(([n, l, p, a, ...partes]) => ({
+  type: "Feature", properties: { n: d.n[n], l: d.l[l], p, c: +a[0], v: +a[1], b: +a[2], i: +a[3], a: +a[4] },
+  geometry: { type: "MultiLineString", coordinates: partes.map(q => { let x = 0, y = 0; const o = []; for (let i = 0; i < q.length; i += 2) o.push([(x += q[i]) / 1e5, (y += q[i + 1]) / 1e5]); return o; }) },
+})) });
 const M = c => B.mun[c], I = k => B.ind[k], nome = c => c === AM ? "Amazonas" : M(c).nome, ehMun = () => S.cod !== AM;
 const COD = () => Object.keys(B.mun).filter(c => c !== AM);
 const mediana = l => { l = [...l].sort((a, b) => a - b); const n = l.length; return n ? (l[(n - 1) >> 1] + l[n >> 1]) / 2 : null; };
@@ -203,7 +213,9 @@ async function mostraCamadas() {
     const arq = c.mun ? `data/${k}/${cod}.json` : `data/camadas/${k}.geojson`;
     if (baixadas[k] !== arq) {
       let d;
-      try { d = await pega(arq); } catch { $("lista-camadas").insertAdjacentHTML("beforeend", `<p>Não foi possível abrir “${esc(c.n)}”. Recarregue a página.</p>`); continue; }
+      const aviso = document.createElement("p"); aviso.textContent = `Carregando ${c.n.toLowerCase()}…`; aviso.setAttribute("role", "status"); $("lista-camadas").append(aviso);
+      try { d = await pega(arq); if (k === "faces") d = abreFaces(d); } catch { $("lista-camadas").insertAdjacentHTML("beforeend", `<p>Não foi possível abrir “${esc(c.n)}”. Recarregue a página.</p>`); continue; }
+      finally { aviso.remove(); }
       if (cod !== S.cod || c.e !== S.eixo) return; // o usuário já mudou de lugar
       baixadas[k] = arq;
       if (mapa.getSource(id)) mapa.getSource(id).setData(d); else criaCamada(id, k, c, d);

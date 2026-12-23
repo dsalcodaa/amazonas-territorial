@@ -351,6 +351,18 @@ def cnefe():
     print("cnefe", len(esp), sum(sum(x.values()) for x in esp.values())); assert len(esp) == 62
 
 
+def compacta(feats):
+    """Ruas em formato enxuto: nomes em índice e coordenadas inteiras (1e-5 grau) em diferença. app.js refaz o GeoJSON em abreFaces()."""
+    nomes, locais, linhas = {}, {}, []
+    for f in feats:
+        p, partes = f["properties"], []
+        for s in f["geometry"]["coordinates"]:
+            q = [(round(a * 1e5), round(b * 1e5)) for a, b in s]
+            partes.append([*q[0], *(v for u, w in zip(q, q[1:]) for v in (w[0] - u[0], w[1] - u[1]))])
+        linhas.append([nomes.setdefault(p["n"], len(nomes)), locais.setdefault(p["l"], len(locais)), p["p"], "".join(str(p[k]) for k in "cvbia"), *partes])
+    return {"n": list(nomes), "l": list(locais), "f": linhas}
+
+
 def faces():
     import geopandas as gpd
     A = ["calcada", "pavimentacao", "bueiro", "iluminacao", "arvores", "rampa"]
@@ -374,7 +386,7 @@ def faces():
             f.append({"type": "Feature", "geometry": {"type": "MultiLineString", "coordinates": [[[round(a, 5), round(b, 5)] for a, b in s] for s in partes]},
                       "properties": {"n": " ".join(x for x in (r.nm_tipo_lo, r.nm_titulo_, r.nm_nome_lo) if isinstance(x, str) and x).title(), "l": r.dsc_locali.title() if isinstance(r.dsc_locali, str) else "", "p": int(float(r.total_pess or 0)),
                                      "c": int(r.calcada), "v": int(r.pavimentacao), "b": int(r.bueiro), "i": int(r.iluminacao), "a": int(r.arvores)}})
-        grava(f"faces/{c}.json", fc(f))
+        grava(f"faces/{c}.json", compacta(f))
     print("faces sem traçado", semgeo)
     grava("_faces.json", {"mun": out, "estado": est})
 
