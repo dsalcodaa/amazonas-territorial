@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazonas Territorial | NEX</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topo">
+  <img src="nex-logo.png" alt="NEX, Hub de Análises Estratégicas" width="174" height="167">
+  <h1>Amazonas Territorial</h1>
+  <div class="busca">
+    <label for="busca">Município</label>
+    <input id="busca" type="text" role="combobox" aria-expanded="false" aria-controls="lista" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+    <ul id="lista" role="listbox" hidden></ul>
+  </div>
+  <button id="estado" class="topo-btn" hidden>Voltar ao estado</button>
+  <button id="abrir-fontes" class="topo-btn">Fontes e dicionário</button>
+</header>
+<nav id="eixos" class="eixos" role="tablist" aria-label="Eixos temáticos"></nav>
+<main>
+  <section class="mapa-area" aria-label="Mapa">
+    <div id="mapa"></div>
+    <div class="ctl ctl-tema">
+      <label for="tema">Pintar o mapa por</label>
+      <select id="tema"></select>
+      <div class="ctl-linha">
+        <button id="b3d" aria-pressed="false">Ver em 3D</button>
+        <select id="fundo" aria-label="Fundo do mapa"><option value="claro">Mapa claro</option><option value="satelite">Satélite</option><option value="nenhum">Sem fundo</option></select>
+      </div>
+    </div>
+    <details class="ctl ctl-camadas" id="camadas" open><summary>Camadas</summary><div id="lista-camadas"></div></details>
+    <div class="ctl ctl-legenda">
+      <div id="legenda"></div>
+      <div id="tempo" hidden><button id="play" aria-label="Animar os anos">▶</button><input id="ano" type="range" aria-label="Ano"><output id="ano-txt"></output></div>
+    </div>
+  </section>
+  <section id="painel" class="painel" role="tabpanel" tabindex="-1"><p class="vazio">Carregando os dados…</p></section>
+</main>
+<div id="dica" role="status" hidden></div>
+<dialog id="fontes"><div class="dlg-topo"><h2>Fontes e dicionário</h2><button id="fechar-fontes">Fechar</button></div><div id="fontes-corpo"></div></dialog>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="graficos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
